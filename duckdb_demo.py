@@ -89,7 +89,7 @@ df = conn.execute(f"""
 print(df.to_string(index=False))
 
 
-# ── 5. Export for another tool (e.g. Sigma, Excel, Tableau) ─────────────────
+# ── 5. Export for another tool (e.g. Excel, Tableau, Looker) ─────────────────
 print("\n── Export: AU FY27 notable dates → CSV ─────────────────────────────")
 conn.execute(f"""
     COPY (

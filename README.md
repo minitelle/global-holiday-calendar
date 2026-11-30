@@ -16,13 +16,32 @@ Worldwide public holidays, commercial and marketing dates, sports and elections,
 - **Elections:** US election days (2026 midterms, 2028 presidential) and Australian federal, state and territory elections.
 - **Religious and cultural observances** for every country: Christian, Orthodox Christian, Jewish, Islamic, Sikh, Bahá'í, Hindu, Buddhist, Chinese and Persian.
 
+## Download the data
+
+Pre-built Parquet files (2025 to 2028, all 204 countries) are attached to the [latest release](https://github.com/minitelle/global-holiday-calendar/releases/latest). Download `holidays-2025-2028.zip` and unzip it in the repo root (it creates `data/holidays/`). No Python needed.
+
+```sql
+-- DuckDB: Black Friday and Cyber Monday dates by country
+select calendar_date, country_code
+from read_parquet('data/holidays/*/data.parquet', hive_partitioning = true)
+where commercial_season = 'black_friday_cm'
+order by 1, 2;
+
+-- Weekday public holidays in Oct-Dec 2026 (Australian FY27 Q2), by state
+select calendar_date, subdivision_code, holiday_name
+from read_parquet('data/holidays/*/data.parquet', hive_partitioning = true)
+where country_code = 'AU' and is_public_holiday and not is_weekend
+  and fiscal_year_au = 'FY27' and fiscal_quarter_au = 2
+order by 1;
+```
+
 ## Quick start
 
-Requires Python 3.10 or later.
+Requires Python 3.10 or later. macOS ships Python 3.9, which will not work: install a newer one first (`brew install python@3.12`) and use it in step 1 below. The script also needs `holidays` 0.107 or later, which `requirements.txt` installs for you.
 
 ```bash
 # 1. Create an environment and install
-python3 -m venv .venv
+python3.12 -m venv .venv      # any Python 3.10+ works; plain python3 may be too old
 source .venv/bin/activate        # fish: source .venv/bin/activate.fish
 pip install -r scripts/requirements.txt
 

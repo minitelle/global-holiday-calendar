@@ -2,7 +2,7 @@ name: 'global_holiday_calendar'
 version: '1.0.0'
 config-version: 2
 
-# Installable as a private dbt package:
+# Installable as a dbt package:
 #   packages:
 #     - git: "https://github.com/minitelle/global-holiday-calendar.git"
 #       subdirectory: "dbt"

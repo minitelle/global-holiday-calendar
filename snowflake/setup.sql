@@ -13,7 +13,7 @@
 -- ── 0. Context ────────────────────────────────────────────────────────────────
 
 USE ROLE    SYSADMIN;               -- or your DE role
-USE WAREHOUSE TRANSFORMING;         -- adjust to your transform WH
+USE WAREHOUSE COMPUTE_WH;           -- adjust to your warehouse
 USE DATABASE  ANALYTICS;            -- adjust
 USE SCHEMA    REF_DATA_RAW;         -- will be created below
 
@@ -67,7 +67,10 @@ CREATE OR REPLACE TABLE REF_DATA_RAW.HOLIDAYS (
     FISCAL_QUARTER_AU    INTEGER       NOT NULL,
     FISCAL_MONTH_AU      INTEGER       NOT NULL,
     FISCAL_WEEK_AU       INTEGER       NOT NULL,
-    IS_CORE_MARKET       BOOLEAN       NOT NULL
+    IS_CORE_MARKET       BOOLEAN       NOT NULL,
+    SUBDIVISION_CODE     VARCHAR(10),               -- state/territory for regional rows (e.g. VIC), else NULL
+    TRADITION            VARCHAR(30),               -- observances only: christian, jewish, islamic, ...
+    IS_ESTIMATED         BOOLEAN       NOT NULL     -- moon-sighting or not-yet-announced dates
 )
 CLUSTER BY (CALENDAR_DATE, COUNTRY_CODE)
 COMMENT = 'Holiday + commerce calendar. Source: global-holiday-calendar scripts/generate_holidays.py.';
@@ -97,7 +100,10 @@ FROM (
         $1:fiscal_quarter_au::INTEGER,
         $1:fiscal_month_au::INTEGER,
         $1:fiscal_week_au::INTEGER,
-        $1:is_core_market::BOOLEAN
+        $1:is_core_market::BOOLEAN,
+        $1:subdivision_code::VARCHAR,
+        $1:tradition::VARCHAR,
+        $1:is_estimated::BOOLEAN
     FROM @REF_DATA_RAW.HOLIDAYS_STAGE
 )
 FILE_FORMAT = (FORMAT_NAME = 'REF_DATA_RAW.PARQUET_FORMAT')
@@ -117,10 +123,10 @@ SELECT
 FROM REF_DATA_RAW.HOLIDAYS;
 
 
--- ── 7. Grant read access to dbt transform role ────────────────────────────────
+-- ── 7. Grant read access to your dbt / analyst role (adjust role name) ────────
 
-GRANT USAGE  ON SCHEMA REF_DATA_RAW                   TO ROLE TRANSFORMER;
-GRANT SELECT ON TABLE  REF_DATA_RAW.HOLIDAYS           TO ROLE TRANSFORMER;
-GRANT USAGE  ON STAGE  REF_DATA_RAW.HOLIDAYS_STAGE     TO ROLE TRANSFORMER;
+GRANT USAGE  ON SCHEMA REF_DATA_RAW                   TO ROLE ANALYST;
+GRANT SELECT ON TABLE  REF_DATA_RAW.HOLIDAYS           TO ROLE ANALYST;
+GRANT USAGE  ON STAGE  REF_DATA_RAW.HOLIDAYS_STAGE     TO ROLE ANALYST;
 
 -- Done. Set dbt var 'ref_data_raw_schema' to 'REF_DATA_RAW' and run dbt build.

@@ -6,7 +6,7 @@
 -- Join this to any fact table on calendar_date + country_code to add
 -- holiday context to any dashboard or analysis.
 --
--- Example usage (Sigma / BigQuery / Snowflake):
+-- Example usage (BigQuery / Snowflake):
 --
 --   SELECT
 --     o.order_date,

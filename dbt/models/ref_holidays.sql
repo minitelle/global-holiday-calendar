@@ -7,7 +7,8 @@
 --   bq/setup.sh  (BigQuery)
 --   snowflake/setup.sql  (Snowflake)
 --
--- Grain: one row per (calendar_date, country_code, holiday_name, holiday_category)
+-- Grain: one row per (calendar_date, country_code, subdivision_code, holiday_name, holiday_category)
+-- subdivision_code is null for national rows and set for state/territory rows (e.g. AU states).
 -- A single date can have multiple rows per country (e.g. Good Friday appears
 -- as both public_holiday and commercial/easter on the same day).
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -34,6 +35,9 @@ cleaned as (
         cast(is_public_holiday  as boolean) as is_public_holiday,
         cast(is_commercial_date as boolean) as is_commercial_date,
         cast(is_core_market     as boolean) as is_core_market,
+        upper(trim(subdivision_code))      as subdivision_code,
+        lower(trim(tradition))             as tradition,
+        cast(is_estimated       as boolean) as is_estimated,
 
         -- Calendar attributes (redundant with ref_calendar_dates but kept for
         -- standalone use: analysts can query this table without a JOIN)
@@ -57,4 +61,4 @@ cleaned as (
 )
 
 select * from cleaned
-order by calendar_date, country_code, holiday_category
+order by calendar_date, country_code, subdivision_code, holiday_category

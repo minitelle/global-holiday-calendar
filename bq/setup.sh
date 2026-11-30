@@ -35,7 +35,7 @@ echo "── Step 2: Upload Parquet files to GCS ──────────�
 gsutil -m rsync -r -d "${PARQUET_DIR}/" "${GCS_PREFIX}/"
 
 echo "── Step 3: Load into BigQuery native table ───────────────────────────────"
-# Using a native table (not external) for best Sigma and dbt performance.
+# Using a native table (not external) for best BI-tool and dbt performance.
 # Hive-partitioned source (year=YYYY/data.parquet).
 bq --project_id="${PROJECT}" load \
    --replace \
